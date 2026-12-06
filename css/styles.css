@@ -77,6 +77,15 @@ button, a { touch-action: manipulation; }
 .account-list, .settings-list { display: grid; gap: 10px; }
 /* Flush transaction history: date bands and full-width rows, as in the reference.
    Bleed to the viewport edges on phones, but respect the app width on desktop. */
+.history-filter { margin: 2px 0 16px; display: grid; gap: 8px; }
+.history-filter label { font-size: .83rem; font-weight: 750; color: var(--ink); }
+.history-filter .form-select {
+  width: 100%; min-height: 48px; padding: 11px 38px 11px 13px;
+  font-size: .9rem; background-color: var(--white);
+  border: 1px solid #d6e2e6; border-radius: 12px; color: var(--ink);
+}
+.history-filter .form-select:focus { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(10,148,152,.16); }
+.history-filter-count { margin: 0 0 12px; color: var(--muted); font-size: .76rem; }
 .transaction-list {
   display: block;
   margin-inline: calc(-1 * var(--content-gutter));

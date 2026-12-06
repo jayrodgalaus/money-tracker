@@ -17,6 +17,7 @@ let transitionTimeout;
 let lastScrollY = window.scrollY;
 let suggestionMatches = [];
 let selectedSuggestion = -1;
+const historyFilters = new Map(); // page-specific, in-memory only
 let offlineSetupFailed = false;
 
 // A service worker controls the installed app only after its shell is cached.
@@ -272,6 +273,61 @@ function transactionList(transactions, context, accountId = null) {
     group.entries.map((entry) => transactionRow(entry, accountId)).join('') +
     '</section>').join('') + '</div>';
 }
+// Filter the multi-account histories without changing any stored transaction.
+function historyDetails(path) {
+  if (path === '/ledger') {
+    return { entries: snapshot.transactions, context: 'ledger entries' };
+  }
+  if (path === '/cash-in' || path === '/cash-out') {
+    return {
+      entries: snapshot.transactions.filter((entry) => entry.kind === path.slice(1)),
+      context: path.slice(1).replace('-', ' ') + ' records'
+    };
+  }
+  if (path === '/transfer') {
+    return {
+      entries: snapshot.transactions.filter((entry) => entry.kind === 'transfer'),
+      context: 'transfers'
+    };
+  }
+  return null;
+}
+function matchHistoryAccount(entry, id) {
+  if (!id) return true;
+  if (entry.kind === 'transfer') return entry.fromId === id || entry.toId === id;
+  return entry.sourceId === id;
+}
+function historyResults(path) {
+  const details = historyDetails(path);
+  if (!details) return '';
+  const selectedId = historyFilters.get(path) || '';
+  const filtered = details.entries.filter((entry) => matchHistoryAccount(entry, selectedId));
+  return '<p class="history-filter-count" aria-live="polite">Showing ' + filtered.length +
+    ' of ' + details.entries.length + ' transactions</p>' +
+    (filtered.length === 0 && details.entries.length > 0 ?
+      emptyState('No matching transactions', 'Try another bank or select All accounts.') :
+      transactionList(filtered, details.context));
+}
+function filteredHistory(path) {
+  const selectedId = historyFilters.get(path) || '';
+  const options = allAccounts().map((account) =>
+    '<option value="' + escapeHtml(account.id) + '"' + (selectedId === account.id ? ' selected' : '') +
+    '>' + escapeHtml(account.name) + '</option>').join('');
+  return '<div class="history-filter"><label for="history-account-filter">Filter by bank / account</label>' +
+    '<select class="form-select" id="history-account-filter" aria-controls="history-results">' +
+    '<option value=""' + (!selectedId ? ' selected' : '') + '>All accounts</option>' +
+    options + '</select></div>' +
+    '<div id="history-results">' + historyResults(path) + '</div>';
+}
+function applyHistoryFilter(value) {
+  const path = currentRoute().path;
+  const details = historyDetails(path);
+  if (!details) return;
+  const selected = allAccounts().some((account) => account.id === value) ? value : '';
+  historyFilters.set(path, selected);
+  const list = activePanel?.querySelector('#history-results');
+  if (list) list.innerHTML = historyResults(path);
+}
 function dashboard() {
   const date = new Date();
   const month = monthLabel.format(date);
@@ -299,7 +355,7 @@ function ledgerPage() {
     pageHeader('Activity', 'Transaction ledger', 'Every cash movement, transfer, and balance adjustment, newest date first.') +
     '<div class="detail-card"><div class="label">Total Amount</div><div class="amount">' + pesos(totalBalance()) + '</div></div>' +
     sectionHeading('All transactions', snapshot.transactions.length + ' entries') +
-    transactionList(snapshot.transactions, 'ledger entries');
+    filteredHistory('/ledger');
 }
 function movementPage(kind) {
   const isIn = kind === 'cash-in';
@@ -311,7 +367,7 @@ function movementPage(kind) {
     '</div><div class="amount">' + pesos(monthlyTotal(kind)) + '</div></div>' +
     '<a class="btn-primary-custom w-100" href="#/record/' + kind + '">+ Record ' + title.toLowerCase() + '</a>' +
     sectionHeading('Recorded ' + title.toLowerCase() + 's', transactions.length + ' entries') +
-    transactionList(transactions, title.toLowerCase() + ' records');
+    filteredHistory('/' + kind);
 }
 
 function transferPage() {
@@ -320,7 +376,7 @@ function transferPage() {
     pageHeader('Money movement', 'Transfers', 'Move money between banks and On-hand without changing your total amount.') +
     '<a class="btn-primary-custom w-100" href="#/record/transfer">⇄ Record transfer</a>' +
     sectionHeading('Recorded transfers', transfers.length + ' entries') +
-    transactionList(transfers, 'transfers');
+    filteredHistory('/transfer');
 }
 function transferForm(params) {
   const banks = bankAccounts();
@@ -833,6 +889,7 @@ async function start() {
     bottomNav.addEventListener('focusin', showBottomNav);
     view.addEventListener('submit', onSubmit);
     view.addEventListener('change', (event) => {
+      if (event.target.id === 'history-account-filter') applyHistoryFilter(event.target.value);
       if (event.target.id === 'source') updateAvailable();
       if (event.target.id === 'from-account' || event.target.id === 'to-account') updateTransferPreview();
     });
