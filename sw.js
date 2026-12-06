@@ -1,12 +1,12 @@
 /* The installed app is self-contained after one successful online visit.
    Versioned shell files are cached atomically; IndexedDB data is never cached here. */
-const CACHE_NAME = 'money-tracker-shell-v12';
+const CACHE_NAME = 'money-tracker-shell-v13';
 const BOOTSTRAP_URL = 'https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css';
 const APP_SHELL = [
   './',
   './index.html',
   './css/styles.css?v=12',
-  './js/app.js?v=12',
+  './js/app.js?v=13',
   './js/db.js?v=10',
   './js/bank-directory.js?v=7',
   './manifest.webmanifest',

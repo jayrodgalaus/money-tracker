@@ -16,7 +16,7 @@ Serve the repository with a static HTTP server (for example, `python3 -m http.se
 - Click any dashboard balance or summary to see transaction details.
 - **Settings → Initialize → Banks** to set each bank balance or add another bank using the centered **+** button, and **Settings → Initialize → On-hand** for physical cash.
 - Add a new bank with an initial balance and autocomplete suggestions from all 451 institution names in the uploaded BankDirectory.xlsx. You can also enter any custom bank name; the directory does not restrict input.
-- Cash-in/cash-out forms with source, amount, and date (today by default).
+- Cash-in/cash-out forms with source, amount, and date (today by default). After saving Cash In, Cash Out, or Transfer, the app stays on the entry form, clears only the amount, preserves source/destination and date, and refreshes the available balance for another entry.
 - **Transfer** in the bottom navigation: record an atomic transfer between banks and On-hand in either direction, with source account, recipient account, amount, and date. Transfers appear in a dedicated history, the combined ledger, and both participating accounts' histories, without affecting total holdings or monthly cash-in/cash-out totals.
 - Atomic IndexedDB account/transaction writes. Cash-out and transfers cannot exceed the selected source balance. Transfers debit the source account and credit the destination bank or On-hand within the same transaction.
 - Ledger, Cash In, Cash Out, Transfer, and account activity are grouped under date headings (newest first), with flush full-width transaction rows and thin separators. Existing transaction details and edit/delete popup actions are unchanged.

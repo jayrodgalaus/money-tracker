@@ -791,13 +791,26 @@ async function onSubmit(event) {
       successText = form.id === 'banks-form' ? 'Bank balances saved.' : 'On-hand amount saved.';
     }
     snapshot = await getSnapshot();
-    if (location.hash === destination) render();
-    else location.hash = destination;
+    if (form.id === 'movement-form' || form.id === 'transfer-form') {
+      // Stay on the entry form so another transaction can be recorded.
+      // Keep the selected accounts and date, but clear the amount to prevent
+      // accidental duplicate submissions. Refresh the available balance.
+      const amountField = form.elements.namedItem(
+        form.id === 'transfer-form' ? 'transfer-amount' : 'amount'
+      );
+      amountField.value = '';
+      if (form.id === 'transfer-form') updateTransferPreview();
+      else updateAvailable();
+    } else if (location.hash === destination) {
+      render();
+    } else {
+      location.hash = destination;
+    }
     notify(successText);
   } catch (error) {
     formError(form, error.message || 'Unable to save. Please try again.');
-    submit.disabled = false;
   } finally {
+    submit.disabled = false;
     busy = false;
   }
 }
