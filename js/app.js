@@ -254,7 +254,23 @@ function transactionList(transactions, context, accountId = null) {
   if (!transactions.length) {
     return emptyState('No activity yet', 'Your ' + context + ' will appear here as you record them.');
   }
-  return '<div class="transaction-list">' + sortedTransactions(transactions).map((entry) => transactionRow(entry, accountId)).join('') + '</div>';
+
+  // Transactions remain newest-first, but rows from the same calendar date
+  // share one heading. Keep the row contents and action popup unchanged.
+  const groups = [];
+  for (const entry of sortedTransactions(transactions)) {
+    const last = groups[groups.length - 1];
+    if (last && last.date === entry.date) {
+      last.entries.push(entry);
+    } else {
+      groups.push({ date: entry.date, entries: [entry] });
+    }
+  }
+  return '<div class="transaction-list">' + groups.map((group) =>
+    '<section class="transaction-date-group">' +
+    '<h3 class="transaction-date-heading">' + escapeHtml(displayDate(group.date)) + '</h3>' +
+    group.entries.map((entry) => transactionRow(entry, accountId)).join('') +
+    '</section>').join('') + '</div>';
 }
 function dashboard() {
   const date = new Date();

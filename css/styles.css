@@ -19,7 +19,7 @@ a { color: inherit; }
 a:hover { color: var(--teal-dark); }
 button, a { touch-action: manipulation; }
 .app-frame { min-height: 100dvh; overflow-x: clip; }
-.app-container { max-width: 760px; padding-left: 20px; padding-right: 20px; margin: 0 auto; }
+.app-container { --content-gutter: 20px; max-width: 760px; padding-left: var(--content-gutter); padding-right: var(--content-gutter); margin: 0 auto; }
 .page-content { padding-top: 27px; padding-bottom: calc(110px + env(safe-area-inset-bottom)); }
 .page-stage { position: relative; isolation: isolate; }
 .page-panel { width: 100%; }
@@ -74,7 +74,36 @@ button, a { touch-action: manipulation; }
 .summary-foot { color: var(--teal-dark); font-size: .71rem; font-weight: 750; }
 .summary-symbol { display: inline-grid; place-items: center; height: 26px; width: 26px; border-radius: 9px; background: #e2f6f3; color: var(--success); font-size: 1rem; margin-bottom: 10px; }
 .summary-card.out .summary-symbol { background: #fff0ef; color: var(--danger); }
-.account-list, .transaction-list, .settings-list { display: grid; gap: 10px; }
+.account-list, .settings-list { display: grid; gap: 10px; }
+/* Flush transaction history: date bands and full-width rows, as in the reference.
+   Bleed to the viewport edges on phones, but respect the app width on desktop. */
+.transaction-list {
+  display: block;
+  margin-inline: calc(-1 * var(--content-gutter));
+  width: calc(100% + 2 * var(--content-gutter));
+}
+.transaction-date-group { background: var(--white); }
+.transaction-date-heading {
+  margin: 0;
+  padding: 15px var(--content-gutter);
+  background: #f1f5fa;
+  color: var(--ink);
+  font-size: 1rem;
+  line-height: 1.4;
+  font-weight: 750;
+}
+.transaction-date-group .transaction-item { background: var(--white); }
+.transaction-date-group .transaction-item + .transaction-item { border-top: 1px solid var(--line); }
+.transaction-list .transaction-row {
+  min-height: 92px;
+  padding: 18px var(--content-gutter);
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: var(--white);
+}
+.transaction-list .transaction-trigger:hover { background: #f9fcfd; }
+.transaction-date-group + .transaction-date-group { border-top: 1px solid var(--line); }
 .account-row, .settings-link { width: 100%; display: flex; align-items: center; gap: 13px; padding: 15px; border: 1px solid var(--line); border-radius: 16px; background: var(--white); text-decoration: none; box-shadow: var(--shadow); min-height: 73px; }
 .account-avatar { display: inline-grid; place-items: center; width: 44px; height: 44px; flex: 0 0 44px; border-radius: 14px; background: #e9f4f5; color: var(--teal-dark); font-weight: 850; font-size: .82rem; }
 .account-avatar.cash { background: #fff0d9; color: #915817; }
@@ -195,7 +224,7 @@ button, a { touch-action: manipulation; }
 .offline-panel strong { display: block; color: var(--ink); font-size: .9rem; }
 .offline-panel small { display: block; margin-top: 5px; color: var(--muted); font-size: .76rem; line-height: 1.5; }
 :focus-visible { outline: 3px solid #53c8c8; outline-offset: 3px; }
-@media (min-width: 768px) { .app-container { padding-left: 28px; padding-right: 28px; } .page-content { padding-top: 36px; } .summary-grid { gap: 16px; } .account-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } .nav-inner a { min-height: 64px; } }
+@media (min-width: 768px) { .app-container { --content-gutter: 28px; } .page-content { padding-top: 36px; } .summary-grid { gap: 16px; } .account-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } .nav-inner a { min-height: 64px; } }
 @media (prefers-reduced-motion: reduce) {
   .bottom-nav { transition: none; }
   .page-panel { animation: none !important; }

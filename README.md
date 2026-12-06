@@ -19,6 +19,7 @@ Serve the repository with a static HTTP server (for example, `python3 -m http.se
 - Cash-in/cash-out forms with source, amount, and date (today by default).
 - **Transfer** in the bottom navigation: record an atomic transfer between banks and On-hand in either direction, with source account, recipient account, amount, and date. Transfers appear in a dedicated history, the combined ledger, and both participating accounts' histories, without affecting total holdings or monthly cash-in/cash-out totals.
 - Atomic IndexedDB account/transaction writes. Cash-out and transfers cannot exceed the selected source balance. Transfers debit the source account and credit the destination bank or On-hand within the same transaction.
+- Ledger, Cash In, Cash Out, Transfer, and account activity are grouped under date headings (newest first), with flush full-width transaction rows and thin separators. Existing transaction details and edit/delete popup actions are unchanged.
 - Ledger sorted by transaction date (newest first), including traceable initialization or correction adjustments.
 - Tap any transaction card (cash in, cash out, transfer, or balance adjustment) to reveal in-place SVG Edit and Delete controls. Edit opens a dedicated form; Delete requires confirmation.
 - Editing and deleting atomically reverse the old transaction and recalculate the affected account balances. Changes that would create a negative balance are blocked to protect the ledger.
